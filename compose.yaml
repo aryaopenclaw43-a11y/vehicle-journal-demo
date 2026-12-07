@@ -1,0 +1,84 @@
+name: vehicle-journal-demo
+
+services:
+  demo-db:
+    image: postgres:16@sha256:933463a6c8eba2b9f5cd414138738cd8d5519cd2c471214c222652f547a66a32
+    environment:
+      POSTGRES_DB: vehicle_journal_demo
+      POSTGRES_USER: demo_bootstrap
+      POSTGRES_PASSWORD: demo-bootstrap-only
+    volumes:
+      - demo-db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "demo_bootstrap", "-d", "vehicle_journal_demo"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+    networks: [demo]
+
+  # Run official schema migrations once, then exit. No TeslaMate server starts.
+  demo-schema:
+    image: teslamate/teslamate:4.4.0@sha256:c85b3d447502683ed7bf12fb478e0dae9a985fe975ac22cccb64faeb4c4a5d31
+    entrypoint: ["/opt/app/bin/teslamate"]
+    command: ["eval", "TeslaMate.Release.wait_for_database_and_migrate()"]
+    environment:
+      DATABASE_HOST: demo-db
+      DATABASE_USER: demo_bootstrap
+      DATABASE_NAME: vehicle_journal_demo
+      DATABASE_PASS: demo-bootstrap-only
+      MQTT_HOST: localhost
+      ERL_FLAGS: "+S 2:2"
+    depends_on:
+      demo-db:
+        condition: service_healthy
+    networks: [demo]
+
+  demo-seed:
+    image: postgres:16@sha256:933463a6c8eba2b9f5cd414138738cd8d5519cd2c471214c222652f547a66a32
+    entrypoint: ["sh", "/demo-db/bootstrap.sh"]
+    volumes:
+      - ./db:/demo-db:ro
+    depends_on:
+      demo-schema:
+        condition: service_completed_successfully
+    networks: [demo]
+
+  demo-web:
+    build: .
+    environment:
+      NEXT_TELEMETRY_DISABLED: "1"
+    volumes:
+      - demo-uploads:/demo-uploads
+      - demo-vault:/demo-vault
+    depends_on:
+      demo-seed:
+        condition: service_completed_successfully
+    networks: [demo]
+    init: true
+
+  demo-relay:
+    image: node:24.19.0-alpine@sha256:d32cdf619f63fe0471182d08996dd516c6275bb5fd31ae06e55a570bd9e1ad43
+    user: node
+    command: ["node", "/demo-forward.mjs"]
+    volumes:
+      - ./scripts/forward-local.mjs:/demo-forward.mjs:ro
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    ports:
+      - "127.0.0.1:3180:8080"
+    depends_on:
+      demo-web:
+        condition: service_healthy
+    networks: [demo, loopback-publisher]
+
+networks:
+  demo:
+    internal: true
+  loopback-publisher:
+    driver: bridge
+
+volumes:
+  demo-db-data:
+  demo-uploads:
+  demo-vault:

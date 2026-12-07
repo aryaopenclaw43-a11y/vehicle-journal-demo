@@ -1,0 +1,1133 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "./shadcn-tailwind.css";
+
+/* Dark mode is switched by data-theme on <html>, not by a class. */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *, [data-theme="night"], [data-theme="night"] *));
+
+/*
+  Model 3 journal. "Obsidian and Champagne" (design report, section 3).
+  Quiet graphite surfaces, warm pearl text, one soft champagne accent.
+  Champagne means "you can tap this" (and the battery ring). Colour carries meaning only:
+  good = sage, attention = amber, negative = rose, cold/info = mist, family tag = lilac.
+*/
+@theme inline {
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --radius-2xl: calc(var(--radius) + 8px);
+  --radius-3xl: calc(var(--radius) + 12px);
+  --radius-4xl: calc(var(--radius) + 16px);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  /* shadcn's "accent" is a hover/selected surface, so it points at surface-3. The brand colour is "champagne". */
+  --color-accent: var(--accent-surface);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+
+  /* Design-report palette as Tailwind colours: text-champagne, bg-surface-2, text-warn/70 ... */
+  --color-champagne: var(--accent);
+  --color-on-accent: var(--on-accent);
+  --color-surface-1: var(--surface-1);
+  --color-surface-2: var(--surface-2);
+  --color-surface-3: var(--surface-3);
+  --color-text-1: var(--text);
+  --color-text-2: var(--text-2);
+  --color-text-3: var(--text-3);
+  --color-good: var(--good);
+  --color-warn: var(--warn);
+  --color-bad: var(--bad);
+  --color-info: var(--info);
+  --color-family: var(--family);
+  --color-separator: var(--separator);
+  --color-separator-strong: var(--separator-strong);
+
+  --font-sans: -apple-system, BlinkMacSystemFont, system-ui, "Segoe UI", sans-serif;
+  --font-heading: var(--font-sans);
+}
+
+:root,
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  --bg: #0c0d0f;
+  --surface-1: #16171a;
+  --surface-2: #1f2125;
+  --surface-3: #2a2c31;
+  --text: #f4f1ea;
+  --text-2: #b6b2aa;
+  --text-3: #9a968e;
+  --accent: #d8c29d;
+  --on-accent: #0c0d0f;
+  --good: #9cc5a1;
+  --warn: #e3b27a;
+  --bad: #e39a93;
+  --info: #9db8d9;
+  --family: #c4abd6;
+  --separator: rgb(244 241 234 / 0.08);
+  --separator-strong: rgb(244 241 234 / 0.16);
+  --material: rgb(22 23 26 / 0.72); /* bars, sheets, popovers; used with backdrop-filter */
+  --card-highlight: inset 0 1px 0 rgb(255 255 255 / 0.04);
+  --shadow-float: 0 18px 50px rgb(0 0 0 / 0.55);
+  --scrim: rgb(0 0 0 / 0.4);
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+  --scene-display: none;
+  --scene-body: var(--background);
+  --scene-material: var(--material);
+  --photo-sky-extras: block;
+
+  --bg: #f4f1ea;
+  --surface-1: #ffffff;
+  --surface-2: #ede9e0;
+  --surface-3: #e3ded3;
+  --text: #1b1b1d;
+  --text-2: #5c5a55;
+  --text-3: #6a675f;
+  --accent: #7a5c2e;
+  --on-accent: #ffffff;
+  --good: #3b6e47;
+  --warn: #8f5a12;
+  --bad: #a8443c;
+  --info: #3e6593;
+  --family: #75528c;
+  --separator: rgb(27 27 29 / 0.1);
+  --separator-strong: rgb(27 27 29 / 0.2);
+  --material: rgb(255 255 255 / 0.76);
+  --card-highlight: none;
+  --shadow-float: 0 14px 40px rgb(60 50 30 / 0.18);
+  --scrim: rgb(0 0 0 / 0.4);
+}
+
+/* "System" appearance: when no data-theme is set, follow the device. */
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme]) {
+    color-scheme: light;
+    --scene-display: none;
+    --scene-body: var(--background);
+    --scene-material: var(--material);
+    --photo-sky-extras: block;
+    --bg: #f4f1ea;
+    --surface-1: #ffffff;
+    --surface-2: #ede9e0;
+    --surface-3: #e3ded3;
+    --text: #1b1b1d;
+    --text-2: #5c5a55;
+    --text-3: #6a675f;
+    --accent: #7a5c2e;
+    --on-accent: #ffffff;
+    --good: #3b6e47;
+    --warn: #8f5a12;
+    --bad: #a8443c;
+    --info: #3e6593;
+    --family: #75528c;
+    --separator: rgb(27 27 29 / 0.1);
+    --separator-strong: rgb(27 27 29 / 0.2);
+    --material: rgb(255 255 255 / 0.76);
+    --card-highlight: none;
+    --shadow-float: 0 14px 40px rgb(60 50 30 / 0.18);
+  }
+}
+
+/* shadcn variables mapped onto the tokens, so existing components follow the theme with no edits. */
+:root {
+  /* Phone tab bar: 64 px capsule + 12 px gap + 16 px breathing room + the home indicator. */
+  --tab-space: calc(92px + env(safe-area-inset-bottom));
+  /* Radius scale: 8 badges / chart bars 4, 12 buttons and inputs, 20 cards, 28 hero card and sheets, full pills. */
+  --radius: 0.75rem;
+  --radius-badge: 8px;
+  --radius-control: 12px;
+  --radius-card: 20px;
+  --radius-sheet: 28px;
+
+  /* Chart marks. Series order: mist, champagne, sage, lilac. */
+  --series-1: var(--info);
+  --series-2: var(--accent);
+
+  --background: var(--bg);
+  --foreground: var(--text);
+  --card: var(--surface-1);
+  --card-foreground: var(--text);
+  --popover: var(--surface-1);
+  --popover-foreground: var(--text);
+  --primary: var(--accent);
+  --primary-foreground: var(--on-accent);
+  --secondary: var(--surface-2);
+  --secondary-foreground: var(--text);
+  --muted: var(--surface-2);
+  --muted-foreground: var(--text-2);
+  --accent-surface: var(--surface-3);
+  --accent-foreground: var(--text);
+  --destructive: var(--bad);
+  --border: var(--separator);
+  --input: var(--surface-2);
+  --ring: var(--accent);
+  --chart-1: var(--info);
+  --chart-2: var(--accent);
+  --chart-3: var(--good);
+  --chart-4: var(--family);
+  --chart-5: var(--surface-3);
+  --sidebar: var(--surface-1);
+  --sidebar-foreground: var(--text);
+  --sidebar-primary: var(--accent);
+  --sidebar-primary-foreground: var(--on-accent);
+  --sidebar-accent: var(--surface-3);
+  --sidebar-accent-foreground: var(--text);
+  --sidebar-border: var(--separator);
+  --sidebar-ring: var(--accent);
+
+  /* Motion tokens (section 5.1). Used from Phase 6. */
+  --ease-out: cubic-bezier(0.32, 0.72, 0, 1);
+  --ease-in-out: cubic-bezier(0.45, 0, 0.25, 1);
+  --dur-fast: 120ms;
+  --dur-base: 240ms;
+  --dur-slow: 420ms;
+  --dur-draw: 1200ms;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  /* A grid with no explicit columns has one auto column, and that column grows to its widest
+     content. One minmax(0,1fr) column keeps it inside the screen. Any grid-cols-* utility wins. */
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  html {
+    background: var(--bg);
+    overscroll-behavior-y: none;
+  }
+  body {
+    @apply bg-background text-foreground;
+    font-family: -apple-system, BlinkMacSystemFont, system-ui, "Segoe UI", sans-serif;
+    font-feature-settings: "tnum" 0;
+    font-size: 17px;
+    line-height: 24px;
+  }
+  @media (min-width: 768px) {
+    body {
+      font-size: 16px;
+    }
+  }
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+  }
+}
+
+@layer components {
+  /*
+    Ten type roles (section 3.2). Nothing below 12 px, no weight below 400.
+    Use these instead of text-[..px] or clamp() sizes.
+  */
+  .t-hero {
+    font-size: clamp(56px, 9vw, 88px);
+    line-height: 1;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    font-variant-numeric: tabular-nums;
+  }
+  .t-display {
+    font-size: 44px;
+    line-height: 48px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    font-variant-numeric: tabular-nums;
+  }
+  .t-large-title {
+    font-size: 34px;
+    line-height: 41px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    overflow-wrap: anywhere;
+  }
+  @media (max-width: 399px) {
+    .t-large-title {
+      font-size: 28px;
+      line-height: 34px;
+    }
+  }
+  .t-title-1 {
+    font-size: 28px;
+    line-height: 34px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    font-variant-numeric: tabular-nums;
+  }
+  .t-title-2 {
+    font-size: 22px;
+    line-height: 28px;
+    font-weight: 600;
+  }
+  .t-headline {
+    font-size: 17px;
+    line-height: 22px;
+    font-weight: 600;
+  }
+  .t-body {
+    font-size: 17px;
+    line-height: 24px;
+    font-weight: 400;
+    max-width: 68ch;
+  }
+  @media (min-width: 768px) {
+    .t-body {
+      font-size: 16px;
+    }
+  }
+  .t-subhead {
+    font-size: 15px;
+    line-height: 20px;
+    font-weight: 400;
+  }
+  .t-footnote {
+    font-size: 13px;
+    line-height: 18px;
+    font-weight: 400;
+  }
+  .t-caption {
+    font-size: 12px;
+    line-height: 16px;
+    font-weight: 500;
+  }
+
+  /* Numbers: same family, weight 600, tabular figures so live values don't jump. */
+  .figure {
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+  }
+  /* Units (km, %, kWh) sit at half the number's size, weight 500, quiet colour, on the same baseline. */
+  .unit {
+    font-size: 0.5em;
+    font-weight: 500;
+    color: var(--text-2);
+    letter-spacing: 0;
+  }
+
+  /* Floating layers: top bar, tab bar, popovers, menus, sheets, toasts. */
+  .material {
+    background: var(--material);
+    @apply backdrop-blur-[24px] backdrop-saturate-[160%];
+    border: 1px solid var(--separator-strong);
+  }
+  .float-shadow {
+    box-shadow: var(--shadow-float);
+  }
+}
+
+/* Kit helpers (Phase 2). Motion here is plain CSS; the motion library arrives in Phase 6. */
+@keyframes flash-accent {
+  0% { color: var(--accent); }
+  100% { color: inherit; }
+}
+@keyframes breathe {
+  0%, 100% { opacity: 0.6; }
+  50% { opacity: 1; }
+}
+@keyframes shimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+@layer utilities {
+  .flash { animation: flash-accent 600ms var(--ease-out); }
+  .shimmer {
+    background: linear-gradient(90deg, var(--surface-2) 25%, var(--surface-3) 50%, var(--surface-2) 75%);
+    background-size: 200% 100%;
+    animation: shimmer 2.4s linear infinite;
+  }
+  /* Press feedback: scale 0.97 over 120 ms. Hover (pointer devices only) is handled with hover: variants. */
+  .press {
+    transition: transform var(--dur-fast) var(--ease-out), background-color var(--dur-fast) var(--ease-out), opacity var(--dur-fast);
+  }
+  
+  .press:disabled, .press[aria-disabled="true"] { opacity: 0.4; pointer-events: none; }
+  /* Grow a 44 px hit area around a smaller visible control. */
+  .hit-44 { position: relative; }
+  .hit-44::before { content: ""; position: absolute; left: 50%; top: 50%; width: max(100%, 44px); height: max(100%, 44px); transform: translate(-50%, -50%); }
+  .safe-bottom { padding-bottom: env(safe-area-inset-bottom); }
+}
+
+/* ---- Phase 6: motion and atmosphere ---- */
+@keyframes rise {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes grow-y {
+  from { transform: scaleY(0); }
+  to { transform: scaleY(1); }
+}
+@keyframes draw {
+  from { stroke-dashoffset: 1; }
+  to { stroke-dashoffset: 0; }
+}
+@keyframes sweep-x {
+  from { transform: translateX(-30%); opacity: 0; }
+  20% { opacity: 1; }
+  80% { opacity: 1; }
+  to { transform: translateX(130%); opacity: 0; }
+}
+@keyframes ring-sweep {
+  from { stroke-dashoffset: 8; }
+  to { stroke-dashoffset: calc(var(--p) * -1); }
+}
+@keyframes cable-pulse {
+  from { stroke-dashoffset: 12; }
+  to { stroke-dashoffset: 0; }
+}
+@keyframes road {
+  from { transform: translateX(0); }
+  to { transform: translateX(-12px); }
+}
+@keyframes tab-bounce {
+  0% { transform: scale(1); }
+  45% { transform: scale(1.12); }
+  100% { transform: scale(1); }
+}
+@keyframes drift-a {
+  0%, 100% { transform: translate3d(-10%, -8%, 0) scale(1); }
+  50% { transform: translate3d(12%, 10%, 0) scale(1.12); }
+}
+@keyframes drift-b {
+  0%, 100% { transform: translate3d(8%, 12%, 0) scale(1.05); }
+  50% { transform: translate3d(-12%, -6%, 0) scale(0.95); }
+}
+@keyframes drift-c {
+  0%, 100% { transform: translate3d(0, 6%, 0) scale(1); }
+  50% { transform: translate3d(-8%, -10%, 0) scale(1.15); }
+}
+
+/* Start from the stable shell and settle new content once. */
+.page-enter > * > * { animation: journal-settle 180ms var(--ease-out) backwards; }
+@keyframes journal-settle { from { opacity: .65; transform: translateY(-6px); } }
+[data-motion="off"] .page-enter > * > * { animation: none; }
+
+.bar-grow { transform-box: fill-box; transform-origin: bottom; animation: grow-y 600ms var(--ease-out) both; }
+.tab-active svg { animation: tab-bounce 400ms var(--ease-out); }
+
+/* Ambient backdrop: soft light drifting over a dark studio floor. Faint on purpose. */
+:root, :root[data-theme="dark"] {
+  --amb-1: rgb(216 194 157 / 0.07);
+  --amb-2: rgb(157 184 217 / 0.06);
+  --amb-3: rgb(42 44 49 / 0.3);
+  --amb-good: rgb(156 197 161 / 0.07);
+  --amb-cold: rgb(157 184 217 / 0.1);
+  --amb-pointer: rgb(216 194 157 / 0.06);
+  --amb-vignette: rgb(0 0 0 / 0.25);
+}
+:root[data-theme="light"] {
+  --amb-1: rgb(214 184 120 / 0.1);
+  --amb-2: rgb(255 244 214 / 0.5);
+  --amb-3: rgb(255 255 255 / 0.5);
+  --amb-good: rgb(120 170 130 / 0.09);
+  --amb-cold: rgb(120 150 190 / 0.1);
+  --amb-pointer: rgb(214 184 120 / 0.1);
+  --amb-vignette: rgb(120 100 60 / 0.1);
+}
+.amb-blob {
+  position: absolute;
+  width: 60vmax;
+  height: 60vmax;
+  border-radius: 50%;
+  filter: blur(90px);
+  will-change: transform;
+  transition: opacity 1200ms var(--ease-in-out);
+}
+.amb-a { top: -20vmax; left: -15vmax; background: var(--amb-1); animation: drift-a calc(46s / var(--amb-speed, 1)) ease-in-out infinite; }
+.amb-a2 { top: -20vmax; left: -15vmax; background: var(--amb-good); animation: drift-a calc(46s / var(--amb-speed, 1)) ease-in-out infinite; }
+.amb-b { right: -20vmax; top: 10vmax; background: var(--amb-2); animation: drift-b calc(58s / var(--amb-speed, 1)) ease-in-out infinite; }
+.amb-c { bottom: -25vmax; left: 20vmax; background: var(--amb-3); animation: drift-c calc(72s / var(--amb-speed, 1)) ease-in-out infinite; }
+html[data-amb-hidden="true"] .amb-blob { animation-play-state: paused; }
+html[data-motion="off"] .amb-blob { animation: none; }
+html[data-motion="off"] .amb-pointer { display: none; }
+@media (max-width: 767px) {
+  .amb-blob { --amb-speed: 0.5; }
+}
+
+/* Spotlight border and lift on hover (pointer devices only). */
+.fx { position: relative; }
+.fx::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  padding: 1px;
+  background: radial-gradient(260px circle at var(--cx, 50%) var(--cy, 50%), color-mix(in srgb, var(--accent) 12%, transparent), transparent 65%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  opacity: 0;
+  transition: opacity var(--dur-base) var(--ease-out);
+  pointer-events: none;
+}
+.fx::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(260px circle at var(--cx, 50%) var(--cy, 50%), color-mix(in srgb, var(--accent) 4%, transparent), transparent 65%);
+  opacity: 0;
+  transition: opacity var(--dur-base) var(--ease-out);
+  pointer-events: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  .fx:hover::before, .fx:hover::after { opacity: 1; }
+  html[data-motion="off"] .fx::before, html[data-motion="off"] .fx::after { display: none; }
+}
+.lift { transition: translate var(--dur-base) var(--ease-out), background-color var(--dur-fast); }
+@media (hover: hover) and (pointer: fine) {
+  .lift:hover { translate: 0 -2px; }
+  .lift:hover .chev { translate: 2px 0; }
+}
+.chev { transition: translate var(--dur-base) var(--ease-out); }
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+  .amb-pointer { display: none; }
+  .page-enter > * > * { animation: none !important; }
+}
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+[data-slot="sidebar-wrapper"] { background: transparent !important; }
+
+/* ---- Accent colour and text size (milestone 7). Values come from lib/accent.ts through --ac-d and --ac-l. ---- */
+:root[data-accent] {
+  --accent: var(--ac-d);
+  --on-accent: #0c0d0f;
+}
+:root[data-accent][data-theme="light"] {
+  --accent: var(--ac-l);
+  --on-accent: #ffffff;
+}
+@media (prefers-color-scheme: light) {
+  :root[data-accent]:not([data-theme]) {
+    --accent: var(--ac-l);
+    --on-accent: #ffffff;
+  }
+}
+/* Large text: everything 15% bigger. */
+:root[data-text="large"] body {
+  zoom: 1.15;
+}
+
+/* ---- Privacy mode: maps and anything marked data-private are blurred ---- */
+html.privacy [data-private],
+html.privacy .maplibregl-map,
+html.privacy [data-map] {
+  filter: blur(9px);
+}
+html.privacy [data-private] {
+  user-select: none;
+}
+
+/* ---- Page changes: a short cross-fade through the View Transitions API ---- */
+@media (prefers-reduced-motion: no-preference) {
+  ::view-transition-old(root) {
+    animation: 140ms var(--ease-out, ease-out) both vt-out;
+  }
+  ::view-transition-new(root) {
+    animation: 200ms var(--ease-out, ease-out) both vt-in;
+  }
+}
+@keyframes vt-out {
+  to { opacity: 0; }
+}
+@keyframes vt-in {
+  from { opacity: 0; }
+}
+
+/* ---- Milestone 1 (A2): map buttons are real 44 px targets ---- */
+.maplibregl-ctrl.maplibregl-ctrl-group button { width: 44px; height: 44px; }
+
+/* ---- Milestone 3 (C6): energy flow dashes move only while power flows ---- */
+@keyframes flow-dash { to { stroke-dashoffset: -28; } }
+.flow-dash { animation: flow-dash 1.1s linear infinite; }
+.flow-dash.flow-back { animation-direction: reverse; }
+html[data-motion="off"] .flow-dash { animation: none; }
+@media (prefers-reduced-motion: reduce) { .flow-dash { animation: none; } }
+
+
+/* ---- Milestone 5 (L4): Night drive. Warmer and dimmer than Obsidian, and never pure white. ---- */
+:root[data-theme="night"] {
+  color-scheme: dark;
+
+  --bg: #0a0807;
+  --surface-1: #141110;
+  --surface-2: #1c1815;
+  --surface-3: #26211d;
+  --text: #e2d3bc;
+  --text-2: #ad9d86;
+  --text-3: #988873;
+  --accent: #c79f68;
+  --on-accent: #0a0807;
+  --good: #8eaa8c;
+  --warn: #d49a62;
+  --bad: #d4877d;
+  --info: #8da2bf;
+  --family: #ae96bd;
+  --separator: rgb(226 211 188 / 0.08);
+  --separator-strong: rgb(226 211 188 / 0.15);
+  --material: rgb(20 17 16 / 0.74);
+  --card-highlight: inset 0 1px 0 rgb(226 211 188 / 0.03);
+  --shadow-float: 0 18px 50px rgb(0 0 0 / 0.6);
+  --scrim: rgb(0 0 0 / 0.5);
+}
+/* A chosen accent colour is warmed and dimmed too, so night mode stays calm. */
+:root[data-theme="night"][data-accent] {
+  --accent: color-mix(in srgb, var(--ac-d) 72%, #c4823a);
+  --on-accent: #0a0807;
+}
+
+/* The photo sits below both the weather and the existing ambient light. */
+body:has(.scene-backdrop) {
+  background-color: var(--scene-body, transparent);
+}
+
+html:not([data-scene="minimal"]) body:has(.scene-backdrop) .material {
+  background: var(--scene-material, color-mix(in srgb, var(--material) 94%, var(--scene-key) 6%));
+}
+
+.scene-backdrop {
+  display: var(--scene-display, block);
+  position: fixed;
+  inset: 0;
+  z-index: -20;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.scene-picture,
+.scene-video,
+.scene-scrim {
+  position: absolute;
+  inset: 0;
+}
+
+.scene-picture img,
+.scene-video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: var(--scene-focus);
+}
+
+/* Keep the whole car in view on screens taller than the portrait still. */
+@media (width < 768px) and (max-aspect-ratio: 9/16) {
+  .scene-picture:has(source)::before {
+    content: "";
+    position: absolute;
+    inset: -16px;
+    background: var(--scene-portrait) center / cover no-repeat;
+    filter: blur(20px);
+  }
+
+  .scene-picture:has(source) img {
+    position: absolute;
+    top: 50%;
+    height: auto;
+    transform: translateY(-50%);
+    mask-image: linear-gradient(transparent, black 7%, black 93%, transparent);
+  }
+}
+
+.scene-video[data-playing="false"] {
+  visibility: hidden;
+}
+
+.scene-backdrop[data-scene-fade="in"] { animation: scene-fade 1200ms var(--ease-in-out) both; }
+.scene-backdrop[data-scene-fade="out"] { animation: scene-fade 1200ms var(--ease-in-out) reverse both; }
+@keyframes scene-fade { from { opacity: 0; } to { opacity: 1; } }
+
+html[data-motion="off"] .scene-backdrop[data-scene-fade],
+html[data-amb-hidden="true"] .scene-backdrop[data-scene-fade] { animation: none; }
+
+html[data-motion="off"] .scene-backdrop:is([data-scene-fade="out"], [data-scene-fade="under"]),
+html[data-amb-hidden="true"] .scene-backdrop:is([data-scene-fade="out"], [data-scene-fade="under"]) { opacity: 0; }
+
+@media (prefers-reduced-motion: reduce) {
+  .scene-backdrop:is([data-scene-fade="out"], [data-scene-fade="under"]) { opacity: 0; }
+}
+
+.scene-scrim {
+  background:
+    linear-gradient(90deg, rgb(0 0 0 / 0.09), transparent 84%),
+    linear-gradient(180deg, rgb(0 0 0 / calc(var(--scene-scrim) + 0.08)), rgb(0 0 0 / var(--scene-scrim)) 65%);
+}
+
+@keyframes scene-drift {
+  from { transform: scale(1); }
+  to { transform: scale(1.06) translate(0.9%, -0.7%); }
+}
+
+@media (prefers-reduced-motion: no-preference) and ((pointer: coarse) or (width < 768px)) {
+  html[data-motion="on"] .scene-backdrop:not(:has(.scene-video[data-playing="true"])) .scene-picture {
+    animation: scene-drift 40s ease-in-out infinite alternate;
+  }
+
+  html[data-amb-hidden="true"] .scene-backdrop .scene-picture {
+    animation-play-state: paused;
+  }
+}
+
+:root[data-match-scene]:not([data-theme="light"]):has(.scene-backdrop) {
+  /* A pearl mix keeps all scene keys above the dark palette's contrast floor. */
+  --accent: color-mix(in srgb, var(--scene-key) 64%, #fff);
+  --on-accent: #0c0d0f;
+}
+
+@media (prefers-color-scheme: light) {
+  :root[data-match-scene]:not([data-theme]):has(.scene-backdrop) {
+    --accent: var(--ac-l, #7a5c2e);
+    --on-accent: #fff;
+  }
+}
+
+/* ---- Milestone 5 (L1): the welcome moment. Home only, first load of a session. Transform and opacity only. ---- */
+@keyframes welcome-card { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@keyframes welcome-car { from { opacity: 0; transform: scale(0.94); } to { opacity: 1; transform: none; } }
+html[data-welcome="1"] .home-card { animation: welcome-card var(--dur-base) var(--ease-out) both; }
+html[data-welcome="1"] .home-card:nth-child(1) { animation-delay: 0ms; }
+html[data-welcome="1"] .home-card:nth-child(2) { animation-delay: 40ms; }
+html[data-welcome="1"] .home-card:nth-child(3) { animation-delay: 80ms; }
+html[data-welcome="1"] .home-card:nth-child(4) { animation-delay: 120ms; }
+html[data-welcome="1"] .home-card:nth-child(5) { animation-delay: 160ms; }
+html[data-welcome="1"] .home-card:nth-child(6) { animation-delay: 160ms; }
+html[data-welcome="1"] .home-card:nth-child(7) { animation-delay: 160ms; }
+html[data-welcome="1"] .home-card:nth-child(8) { animation-delay: 160ms; }
+html[data-welcome="1"] .home-card:nth-child(9) { animation-delay: 160ms; }
+html[data-welcome="1"] .home-card:nth-child(10) { animation-delay: 160ms; }
+html[data-welcome="1"] .home-card:nth-child(n + 11) { animation-delay: 160ms; }
+html[data-welcome="1"] .hero-car { animation: welcome-car 520ms var(--ease-out) both; }
+html[data-motion="off"][data-welcome="1"] .home-card, html[data-motion="off"][data-welcome="1"] .hero-car { animation: none; }
+@media (prefers-reduced-motion: reduce) {
+  html[data-welcome="1"] .home-card, html[data-welcome="1"] .hero-car { animation: none; }
+}
+
+/* ---- Milestone 5 (L2): depth. Cards tilt at most 2 degrees (set by PointerFx). A phone press scales a card to 0.98. ---- */
+.fx { transition: transform 180ms var(--ease-out); }
+@media (hover: none) {
+  .fx:active { transform: scale(0.98); }
+}
+html[data-motion="off"] .fx { transform: none !important; }
+
+/* ---- Milestone 5 (L3): the sky behind Home. Very low contrast, behind everything. ---- */
+.sky { position: fixed; inset: 0; z-index: -10; pointer-events: none; overflow: hidden; }
+body:has(.scene-backdrop) .sky[data-photo="true"] :is(.sky-glow, .sky-cloud) {
+  display: var(--photo-sky-extras, none);
+}
+@keyframes sky-snow { from { transform: translate3d(0, -4vh, 0); } to { transform: translate3d(var(--sway, 20px), 108vh, 0); } }
+@keyframes sky-rain { from { transform: translate3d(0, -10vh, 0); } to { transform: translate3d(-30px, 108vh, 0); } }
+@keyframes sky-cloud { from { transform: translate3d(-8vw, 0, 0); } to { transform: translate3d(8vw, 0, 0); } }
+.sky-flake { position: absolute; top: 0; width: 5px; height: 5px; border-radius: 50%; background: #fff; opacity: 0.16; animation: sky-snow var(--dur, 22s) linear var(--delay, 0s) infinite; }
+.sky-drop { position: absolute; top: 0; width: 1.5px; height: 26px; background: var(--info); opacity: 0.1; animation: sky-rain var(--dur, 2.4s) linear var(--delay, 0s) infinite; }
+.sky-cloud { position: absolute; border-radius: 50%; filter: blur(60px); animation: sky-cloud 60s ease-in-out infinite alternate; }
+html[data-motion="off"] .sky *, html[data-amb-hidden="true"] .sky * { animation-play-state: paused; }
+html[data-motion="off"] .sky-flake, html[data-motion="off"] .sky-drop, html[data-motion="off"] .sky-cloud { animation: none; }
+@media (prefers-reduced-motion: reduce) { .sky-flake, .sky-drop, .sky-cloud { animation: none; } }
+
+/* ---- Work Order 4, C1: the Showroom stage on Home. Lighting is CSS only; the animated layers are stable elements, so a
+   30-second re-render never restarts them. Only transform and opacity move. ---- */
+.stage { --stage-wall: 0.4; --stage-tint: transparent; isolation: isolate; }
+:root[data-theme="light"] .stage { --stage-wall: 0.1; }
+@media (prefers-color-scheme: light) { :root:not([data-theme]) .stage { --stage-wall: 0.1; } }
+@media (max-width: 767px) { .stage { --stage-wall: 0.26; } }
+.stage-dim { transition: opacity 600ms var(--ease-out); }
+.stage[data-state="asleep"] .stage-dim { opacity: 0.6; }
+.stage[data-temp="cold"] { --stage-tint: rgb(120 165 230 / 0.12); }
+.stage[data-temp="warm"] { --stage-tint: rgb(235 160 90 / 0.12); }
+.stage-tint { background: var(--stage-tint); transition: background-color 800ms var(--ease-out); }
+.stage-wall { opacity: var(--stage-wall); mask-image: linear-gradient(180deg, #000 55%, transparent 100%); }
+.stage-floor {
+  background:
+    radial-gradient(ellipse 62% 100% at 50% 0%, color-mix(in srgb, var(--surface-3) 85%, transparent), transparent 72%),
+    linear-gradient(180deg, color-mix(in srgb, var(--surface-2) 60%, transparent), transparent);
+}
+.stage-reflect { background: radial-gradient(ellipse at center, rgb(0 0 0 / 0.55), transparent 70%); filter: blur(10px); }
+:root[data-theme="light"] .stage-reflect { background: radial-gradient(ellipse at center, rgb(60 50 30 / 0.28), transparent 70%); }
+.stage-bar { background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--text) 16%, transparent) 20%, color-mix(in srgb, var(--text) 16%, transparent) 80%, transparent); }
+.stage-spot { background: radial-gradient(ellipse at 50% 0%, color-mix(in srgb, var(--accent) 38%, transparent), transparent 68%); transition: left 1s var(--ease-out), background 1s; }
+.stage[data-night="true"] .stage-spot { background: radial-gradient(ellipse at 50% 0%, rgb(160 190 235 / 0.3), transparent 68%); }
+.stage-sweep { opacity: 0; background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--accent) 55%, transparent), transparent); }
+.stage[data-state="driving"] .stage-sweep { opacity: 1; animation: stage-sweep 2.2s linear infinite; }
+.stage-charge { opacity: 0; background: radial-gradient(ellipse at center, rgb(120 215 150 / 0.4), transparent 68%); }
+.stage[data-state="charging"] .stage-charge { opacity: 1; animation: stage-breathe var(--charge-period, 3s) ease-in-out infinite; }
+@keyframes stage-sweep { from { transform: translateX(-60%); } to { transform: translateX(160%); } }
+@keyframes stage-breathe { 0%, 100% { opacity: 0.35; } 50% { opacity: 1; } }
+html[data-motion="off"] .stage-sweep, html[data-motion="off"] .stage-charge { animation: none !important; }
+html[data-motion="off"] .stage-charge { opacity: 0.7 !important; }
+
+/* ---- Work Order 4, C2: pinned panels. Parallax is 6 px at most; the phone callout draws itself in. ---- */
+.panel-float { translate: calc(var(--px, 0) * 6px) calc(var(--py, 0) * 4px); transition: translate 300ms var(--ease-out); }
+html[data-motion="off"] .panel-float { translate: none; }
+.callout-line { opacity: 0; animation: fade-in 500ms var(--ease-out) forwards; }
+.callout-dot { opacity: 0; animation: fade-in 300ms 350ms linear forwards; }
+html[data-motion="off"] .callout-line, html[data-motion="off"] .callout-dot { animation: none; opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .callout-line, .callout-dot { animation: none; opacity: 1; } }
+
+/* ---- Work Order 4, F1: the serif face for dial captions and posters. System fonts only, no download. ---- */
+.t-serif { font-family: ui-serif, "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif; font-size: 0.9375rem; font-weight: 400; letter-spacing: 0.01em; line-height: 1.35; }
+/* ---- Work Order 4, G1: the hologram kiosk face. Hairline cyan and amber, the existing 3D car with a CSS treatment (the clips failed review). ---- */
+.holo { --holo: 150 225 255; --holo-amber: 255 196 120; background: radial-gradient(ellipse at 50% 60%, rgb(var(--holo) / 0.1), transparent 60%), var(--bg); }
+.holo-panel { border: 1px solid rgb(var(--holo) / 0.35); border-radius: 12px; padding: 14px 16px; background: linear-gradient(180deg, rgb(var(--holo) / 0.07), transparent); box-shadow: inset 0 1px 0 rgb(var(--holo) / 0.2); backdrop-filter: blur(6px); }
+.holo-panel.holo-amber { border-color: rgb(var(--holo-amber) / 0.4); background: linear-gradient(180deg, rgb(var(--holo-amber) / 0.07), transparent); box-shadow: inset 0 1px 0 rgb(var(--holo-amber) / 0.2); }
+.holo-label { font-size: 0.6875rem; letter-spacing: 0.14em; text-transform: uppercase; color: rgb(var(--holo)); opacity: 0.85; }
+.holo-amber .holo-label { color: rgb(var(--holo-amber)); }
+.holo-stage { position: relative; }
+.holo-car { filter: hue-rotate(60deg) saturate(1.5) brightness(1.15) drop-shadow(0 0 14px rgb(var(--holo) / 0.55)); }
+.holo-stage::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: repeating-linear-gradient(180deg, rgb(var(--holo) / 0.07) 0 1px, transparent 1px 4px); mix-blend-mode: screen; animation: holo-scan 6s linear infinite; }
+.holo-base { position: absolute; left: 12%; right: 12%; bottom: 4%; height: 14px; border-radius: 50%; border: 1px solid rgb(var(--holo) / 0.5); box-shadow: 0 0 24px rgb(var(--holo) / 0.4); }
+@keyframes holo-scan { to { background-position-y: 40px; } }
+html[data-motion="off"] .holo-stage::after { animation: none; }
+@media (prefers-reduced-motion: reduce) { .holo-stage::after { animation: none; } }
+
+/* ---- Work Order 4, G1: the headlight signature. Two lines of light draw in, then the cover lifts. At most 1.6 s. ---- */
+.hl-sig { display: none; position: fixed; inset: 0; z-index: 100; background: #000; place-items: center; }
+html[data-welcome="1"] .hl-sig { display: grid; animation: hl-cover 1.6s linear forwards; }
+.hl-line { position: absolute; top: 46%; height: 2px; width: 34vw; background: linear-gradient(90deg, transparent, #fff 40%, #fff); border-radius: 2px; box-shadow: 0 0 14px 2px rgb(255 255 255 / 0.55); transform: scaleX(0); animation: hl-draw 0.7s var(--ease-out) 0.1s forwards; }
+.hl-left { right: 52%; transform-origin: right; }
+.hl-right { left: 52%; transform-origin: left; transform: scaleX(0) scaleY(1); background: linear-gradient(270deg, transparent, #fff 40%, #fff); }
+@keyframes hl-draw { to { transform: scaleX(1); } }
+@keyframes hl-cover { 0%, 55% { opacity: 1; visibility: visible; } 99% { opacity: 0; visibility: visible; } 100% { opacity: 0; visibility: hidden; } }
+html[data-motion="off"] .hl-sig, html[data-motion="off"][data-welcome="1"] .hl-sig { display: none !important; }
+@media (prefers-reduced-motion: reduce) { html[data-welcome="1"] .hl-sig { display: none !important; } }
+
+/* ---- Work Order 4, G1 (3): digital-twin markers on the stage. ---- */
+.twin-haze { border-radius: 50%; background: radial-gradient(ellipse at center, rgb(255 170 90 / 0.4), transparent 70%); filter: blur(8px); }
+.twin-scan { animation: twin-scan 3.2s ease-in-out infinite; }
+.twin-pulse { animation: twin-pulse 2.2s ease-out infinite; box-shadow: 0 0 0 0 rgb(120 170 255 / 0.6); }
+@keyframes twin-scan { 0%, 100% { translate: -14px 0; opacity: 0.6; } 50% { translate: 14px 0; opacity: 1; } }
+@keyframes twin-pulse { to { box-shadow: 0 0 0 16px rgb(120 170 255 / 0); } }
+html[data-motion="off"] .twin-scan, html[data-motion="off"] .twin-pulse { animation: none; }
+@media (prefers-reduced-motion: reduce) { .twin-scan, .twin-pulse { animation: none; } }
+
+/* ---- Work Order 4, G2 (5): the recap film cards slide up as they arrive. ---- */
+.recap-card { animation: rise 520ms var(--ease-out) both; }
+html[data-motion="off"] .recap-card { animation: none; }
+@media (prefers-reduced-motion: reduce) { .recap-card { animation: none; } }
+
+/* ---- Work Order 4, G3 (9): split-flap tiles for the departure board. ---- */
+.flap::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 1px; background: var(--bg); opacity: 0.7; }
+
+/* ---- Work Order 4, G4 (14): the liquid battery gauge. ---- */
+.liquid-wave { animation: liquid-slide 6s linear infinite; }
+.liquid-wave-b { animation-duration: 9s; animation-direction: reverse; }
+.liquid-bubble { animation: liquid-rise 3.2s ease-in infinite; }
+.liquid-bubble-b { animation-delay: 1s; animation-duration: 2.6s; }
+.liquid-bubble-c { animation-delay: 2s; animation-duration: 3.8s; }
+@keyframes liquid-slide { to { transform: translateX(36px); } }
+@keyframes liquid-rise { from { transform: translateY(0); opacity: 0.9; } to { transform: translateY(-34px); opacity: 0; } }
+html[data-motion="off"] .liquid-wave, html[data-motion="off"] .liquid-bubble { animation: none; }
+@media (prefers-reduced-motion: reduce) { .liquid-wave, .liquid-bubble { animation: none; } }
+
+/* ---- Work Order 4, G4 (16): tilt to look. The car and the wall shift opposite ways by a few pixels. ---- */
+.stage .hero-car { translate: calc(var(--tx, 0) * 8px) calc(var(--ty, 0) * 5px); transition: translate 200ms linear; }
+.stage .stage-wall { translate: calc(var(--tx, 0) * -10px) calc(var(--ty, 0) * -6px); transition: translate 200ms linear; scale: 1.06; }
+html[data-motion="off"] .stage .hero-car, html[data-motion="off"] .stage .stage-wall { translate: none; }
+@media (prefers-reduced-motion: reduce) { .stage .hero-car, .stage .stage-wall { translate: none; } }
+
+/* ---- Work Order 4, G5 (19): mission-control alerts slide in once. ---- */
+.hud-in { animation: hud-in 360ms var(--ease-out) both; }
+@keyframes hud-in { from { opacity: 0; transform: translateX(-10px); } }
+html[data-motion="off"] .hud-in { animation: none; }
+@media (prefers-reduced-motion: reduce) { .hud-in { animation: none; } }
+
+/* ---- Work Order 4, G5 (20): drive tickets with a perforated edge. ---- */
+.ticket-perf { background: repeating-linear-gradient(180deg, var(--text-3) 0 4px, transparent 4px 9px); opacity: 0.5; }
+
+/* ---- Work Order 4, G6 (23): the oracle card sits on the Scene as a large glass card. ---- */
+.oracle { box-shadow: var(--shadow-float); }
+
+/* =====================================================================================================================
+   Work Order 4, Part H: the detail layer. Every rule here is display only; no number or feature changes.
+   ===================================================================================================================== */
+
+/* H1 (1, 3, 4): one light from above, three heights, one family of corners. */
+:root {
+  --elev-1: 0 1px 2px rgb(0 0 0 / 0.25);
+  --elev-2: 0 12px 32px rgb(0 0 0 / 0.38);
+  --elev-3: 0 28px 80px rgb(0 0 0 / 0.5);
+  --edge: rgb(255 255 255 / 0.07);
+  --r-sm: 12px;
+  --r-md: 20px;
+  --r-lg: 28px;
+}
+:root[data-theme="light"] {
+  --elev-1: 0 1px 2px rgb(60 50 30 / 0.1);
+  --elev-2: 0 12px 30px rgb(60 50 30 / 0.16);
+  --elev-3: 0 28px 70px rgb(60 50 30 / 0.22);
+  --edge: rgb(255 255 255 / 0.9);
+}
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme]) { --elev-1: 0 1px 2px rgb(60 50 30 / 0.1); --elev-2: 0 12px 30px rgb(60 50 30 / 0.16); --elev-3: 0 28px 70px rgb(60 50 30 / 0.22); --edge: rgb(255 255 255 / 0.9); }
+}
+.float-shadow { box-shadow: var(--elev-2), inset 0 1px 0 var(--edge); }
+.material { box-shadow: inset 0 1px 0 var(--edge); }
+[role="dialog"].material, .material[data-state="open"] { box-shadow: var(--elev-3), inset 0 1px 0 var(--edge); }
+
+/* H1 (2): the top edge of the card under the pointer brightens and slides toward it, like light on a bevel. */
+.fx::before {
+  background:
+    radial-gradient(240px circle at var(--cx, 50%) var(--cy, 50%), color-mix(in srgb, var(--accent) 38%, white 8%), transparent 62%),
+    linear-gradient(180deg, color-mix(in srgb, var(--text) 14%, transparent), transparent 22%);
+}
+
+/* H1 (7): light-bar dividers, brightest in the middle and gone at both ends. */
+hr { border: 0; height: 1px; background: linear-gradient(90deg, transparent, var(--separator-strong) 50%, transparent); }
+section > footer { border-top-color: transparent; border-image: linear-gradient(90deg, transparent, var(--separator-strong) 50%, transparent) 1; }
+
+/* H1 (8): progress bars end in a soft glow at the tip. */
+.progress-fill { position: relative; }
+.progress-fill::after { content: ""; position: absolute; right: -2px; top: 50%; width: 10px; height: 10px; border-radius: 50%; translate: 0 -50%; background: inherit; filter: blur(5px); opacity: 0.9; pointer-events: none; }
+
+/* H1 (9): late-evening dim, night theme only, after 10 p.m. Demo region time (set by LateDim; a switch in Settings turns it off). */
+html[data-late="1"][data-theme="night"] body { filter: brightness(0.9) sepia(0.08); }
+
+/* H1 (10): the small chrome: thin themed scrollbars, champagne selection, one focus ring everywhere. */
+* { scrollbar-width: thin; scrollbar-color: var(--separator-strong) transparent; }
+::selection { background: color-mix(in srgb, var(--accent) 30%, transparent); }
+*:focus-visible { outline: 2px solid var(--accent) !important; outline-offset: 2px !important; --tw-ring-shadow: 0 0 #0000 !important; --tw-ring-offset-shadow: 0 0 #0000 !important; }
+
+/* H1 (11): showroom idle. After 60 seconds without input on desktop Home, panels soften and the stage light breathes. */
+.stage .panel-float { transition: opacity 600ms var(--ease-out), translate 300ms var(--ease-out); }
+.stage[data-idle="1"] .panel-float { opacity: 0.7; }
+.stage[data-idle="1"] .stage-spot { animation: stage-idle 7s ease-in-out infinite; }
+@keyframes stage-idle { 0%, 100% { opacity: 0.55; } 50% { opacity: 1; } }
+html[data-motion="off"] .stage[data-idle="1"] .stage-spot { animation: none; }
+@media (prefers-reduced-motion: reduce) { .stage[data-idle="1"] .stage-spot { animation: none; } }
+
+/* H2 (12): museum labels, one style for every small label above a number. */
+.t-label { font-size: 0.75rem; font-variant-caps: all-small-caps; letter-spacing: 0.06em; color: var(--text-3); font-weight: 500; }
+
+/* H2 (13, 15, 16): units set properly, decimals line up, no orphans. */
+.unit { margin-left: 0.14em; }
+td, dd, .figure, .tabular, [data-figure] { font-variant-numeric: tabular-nums; }
+table td:not(:first-child), table th:not(:first-child) { text-align: right; }
+h1, h2, h3, .t-large-title, .t-title-1, .t-title-2, .t-headline { text-wrap-style: balance; }
+p, li { text-wrap-style: pretty; }
+
+/* H2 (14): rolling digits. */
+.roll { display: inline-flex; overflow: hidden; height: 1em; line-height: 1; vertical-align: bottom; }
+.roll-col { display: inline-block; height: 1em; overflow: hidden; }
+.roll-strip { display: flex; flex-direction: column; transition: transform 700ms var(--ease-out); }
+.roll-strip > span { display: block; height: 1em; line-height: 1; }
+html[data-motion="off"] .roll-strip { transition: none; }
+@media (prefers-reduced-motion: reduce) { .roll-strip { transition: none; } }
+
+/* H3 (20): three speeds. 120 ms presses, 240 ms appearing, 480 ms for big moves, one curve; nothing bounces. */
+:root { --dur-fast: 120ms; --dur-base: 240ms; --dur-slow: 480ms; }
+.fx { transition: transform var(--dur-base) var(--ease-out); }
+
+/* H3 (22): every press answers. One rule: dim a little and scale to 0.98 within 100 ms. */
+.press { transition: transform 100ms var(--ease-out), background-color var(--dur-fast) var(--ease-out), opacity 100ms; }
+.press:active:not(:disabled) { transform: scale(0.98); opacity: 0.88; }
+
+/* H3 (24): skeletons with one slow champagne light sweep. */
+.shimmer { background: linear-gradient(100deg, var(--surface-2) 30%, color-mix(in srgb, var(--accent) 16%, var(--surface-2)) 50%, var(--surface-2) 70%); background-size: 250% 100%; animation: shimmer 2.8s ease-in-out infinite; }
+html[data-motion="off"] .shimmer { animation: none; }
+@media (prefers-reduced-motion: reduce) { .shimmer { animation: none; } }
+
+/* H3 (27): toasts are small glass pills that grow out of the top bar, where the live capsule lives. */
+[data-sonner-toaster] { top: calc(env(safe-area-inset-top) + 8px) !important; }
+[data-sonner-toast] { border-radius: 999px !important; backdrop-filter: blur(20px) saturate(160%); background: var(--material) !important; box-shadow: var(--elev-2), inset 0 1px 0 var(--edge) !important; transform-origin: top right; }
+@media (prefers-reduced-motion: no-preference) { [data-sonner-toast][data-mounted="true"] { animation: toast-grow var(--dur-base) var(--ease-out) both; } }
+[data-sonner-toast].entry-receipt { border-radius: var(--r-lg) !important; }
+[data-sonner-toast].entry-receipt [data-content] { min-width: 0; flex: 1; }
+[data-sonner-toast].entry-receipt [data-button] { min-height: 44px; min-width: 44px; }
+html[data-motion="off"] [data-sonner-toast].entry-receipt { animation: none; transition: none; }
+[data-entry-mask="true"] input[inputmode="decimal"] { -webkit-text-security: disc; }
+@keyframes toast-grow { from { opacity: 0; transform: translateY(-10px) scale(0.7); } }
+
+/* H3 (29): charts draw left to right once. */
+.chart-line { stroke-dasharray: 1; stroke-dashoffset: 1; animation: chart-draw 900ms var(--ease-out) forwards; }
+@keyframes chart-draw { to { stroke-dashoffset: 0; } }
+html[data-motion="off"] .chart-line { animation: none; stroke-dashoffset: 0; }
+html[data-motion="off"] .motivation-lump-progress .progress-fill { transition: none !important; }
+@media (prefers-reduced-motion: reduce) {
+  .motivation-lump-progress .progress-fill { transition: none !important; }
+}
+@media (prefers-reduced-motion: reduce) { .chart-line { animation: none; stroke-dashoffset: 0; } }
+
+/* H3 (30): the map car marker, with a slow ring pulse only while live. */
+.car-marker { position: relative; width: 28px; height: 28px; }
+.car-marker[data-live="true"]::before { content: ""; position: absolute; inset: 0; border-radius: 50%; border: 2px solid var(--accent); animation: marker-pulse 2.4s ease-out infinite; }
+@keyframes marker-pulse { from { transform: scale(0.7); opacity: 0.9; } to { transform: scale(2); opacity: 0; } }
+html[data-motion="off"] .car-marker::before { animation: none; }
+@media (prefers-reduced-motion: reduce) { .car-marker::before { animation: none; } }
+
+/* H3 (31): a short champagne light bar under the active tab, and beside the active sidebar item. */
+.tab-active::after { content: ""; position: absolute; left: 50%; bottom: 3px; width: 18px; height: 2px; translate: -50% 0; border-radius: 2px; background: var(--accent); box-shadow: 0 0 8px var(--accent); animation: tab-light var(--dur-base) var(--ease-out) both; }
+@keyframes tab-light { from { width: 0; opacity: 0; } }
+[data-sidebar="menu-button"][data-active="true"] { position: relative; }
+[data-sidebar="menu-button"][data-active="true"]::before { content: ""; position: absolute; left: -2px; top: 25%; bottom: 25%; width: 2px; border-radius: 2px; background: var(--accent); box-shadow: 0 0 8px var(--accent); }
+html[data-motion="off"] .tab-active::after { animation: none; }
+
+/* H3 (32): the sidebar mark breathes in green while the car charges. */
+.logo-breathe { animation: logo-breathe 3s ease-in-out infinite; color: var(--good); }
+@keyframes logo-breathe { 0%, 100% { filter: drop-shadow(0 0 0 rgb(120 215 150 / 0)); } 50% { filter: drop-shadow(0 0 7px rgb(120 215 150 / 0.8)); } }
+html[data-motion="off"] .logo-breathe { animation: none; }
+@media (prefers-reduced-motion: reduce) { .logo-breathe { animation: none; } }
+
+/* H3 (34): a full-screen moment opens from the thing that was tapped (the last press point), never from nowhere. */
+.cut-in { animation: cut-in var(--dur-slow) var(--ease-out) both; transform-origin: var(--ox, 50%) var(--oy, 50%); }
+@keyframes cut-in { from { opacity: 0; transform: scale(0.94); } }
+html[data-motion="off"] .cut-in { animation: none; }
+@media (prefers-reduced-motion: reduce) { .cut-in { animation: none; } }
+
+/* ---- Worlds (work order 7, H1): whole-app skins for the dark theme. data-world is set by WorldApplier from Settings > Worlds. ---- */
+:root[data-world="prairie"]:not([data-theme="light"]) {
+  --bg: #120e08; --surface-1: #1c1710; --surface-2: #261f15; --surface-3: #33291c;
+  --text: #f6eedd; --text-2: #c4b79e; --text-3: #a39780;
+  --accent: #e0a93f; --material: rgb(28 23 16 / 0.72);
+  --separator: rgb(246 238 221 / 0.09); --separator-strong: rgb(246 238 221 / 0.18);
+}
+:root[data-world="harbour"]:not([data-theme="light"]) {
+  --bg: #070f14; --surface-1: #0f1a21; --surface-2: #16252e; --surface-3: #1f323d;
+  --text: #e8f1f4; --text-2: #a9bcc4; --text-3: #8aa0aa;
+  --accent: #7fc4d6; --material: rgb(15 26 33 / 0.72);
+  --separator: rgb(232 241 244 / 0.09); --separator-strong: rgb(232 241 244 / 0.18);
+}
+:root[data-world="blueprint"]:not([data-theme="light"]) {
+  --bg: #08142a; --surface-1: #0e1d3a; --surface-2: #152a50; --surface-3: #1e3a6a;
+  --text: #e6eeff; --text-2: #a9bde6; --text-3: #8aa2d0;
+  --accent: #8fb8ff; --material: rgb(14 29 58 / 0.72);
+  --separator: rgb(230 238 255 / 0.1); --separator-strong: rgb(230 238 255 / 0.2);
+}
+:root[data-world="rednight"]:not([data-theme="light"]) {
+  --bg: #080000; --surface-1: #140404; --surface-2: #1d0707; --surface-3: #2a0b0b;
+  --text: #ff8f80; --text-2: #d96a5c; --text-3: #b5564a;
+  --accent: #ff5a4a; --on-accent: #080000; --good: #d9705e; --warn: #ff7a5a; --bad: #ff4a3a; --info: #d9705e; --family: #d9705e;
+  --material: rgb(20 4 4 / 0.8);
+  --separator: rgb(255 120 100 / 0.12); --separator-strong: rgb(255 120 100 / 0.24);
+}
+:root[data-world="rednight"] img, :root[data-world="rednight"] video, :root[data-world="rednight"] canvas { filter: sepia(1) saturate(4) hue-rotate(-30deg) brightness(0.8); }
+/* Full-screen card focus keeps the original DOM and its privacy controls. */
+[data-focus-card]:fullscreen {
+  padding: clamp(1rem, 4vw, 3rem);
+  overflow: auto;
+  background: var(--surface-1);
+  border: none;
+  border-radius: 0;
+}
+.card-weather {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+:is(html[data-snow-ledges] [data-focus-card], [data-weather-preview="snow-ledges"]) > .card-weather::before {
+  content: "";
+  position: absolute;
+  top: -2px;
+  left: 7%;
+  right: 7%;
+  height: 4px;
+  border-radius: 80% 30% 70% 35%;
+  background: linear-gradient(90deg, transparent, #eff7ff 20%, #c6d9ef 60%, transparent);
+  box-shadow: 0 1px 2px #38557439;
+}
+:is(html[data-frost-cards] [data-focus-card], [data-weather-preview="frost-cards"]) > .card-weather::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(ellipse at top left, #e4f1ff72, transparent 28px),
+              radial-gradient(ellipse at bottom right, #b8d9ef80, transparent 28px);
+}
+
+/* Show the bones (work order 8, A1 item 7): hold B. A blueprint treatment of the page; the notes are drawn by ShowTheBones above it. */
+html[data-bones="on"] body { background: #071426; }
+html[data-bones="on"] main { filter: grayscale(1) sepia(1) hue-rotate(175deg) saturate(2.6) brightness(0.72) contrast(1.15); }
+html[data-bones="on"] main :is(img, video, canvas) { opacity: 0.3; }
+
+/* Dial casebacks (work order 8, A1 item 7): a dial turns over to its gears while the blueprint is on. */
+.bones-flip { display: grid; perspective: 900px; }
+.bones-flip > * { grid-area: 1 / 1; backface-visibility: hidden; transition: transform 500ms var(--ease-out), visibility 0s 250ms; }
+.bones-flip > .bones-back { transform: rotateY(180deg); visibility: hidden; }
+html[data-bones="on"] .bones-flip > .bones-front { transform: rotateY(180deg); visibility: hidden; }
+html[data-bones="on"] .bones-flip > .bones-back { transform: rotateY(360deg); visibility: visible; transition-delay: 0s, 0s; }
+@media (prefers-reduced-motion: reduce) { .bones-flip > * { transition: none; } }
+[data-motion="off"] .bones-flip > * { transition: none; }
+
+/* Touches: neon shift sign and paid stamps (work order 8, items 44 and 57) */
+.neon-sign { display: inline-block; padding: 1px 8px; background: #1b0a14; border: 1.5px solid #ff4fa3; border-radius: 6px; color: #ffd3ea; font-size: 11px; font-weight: 700; letter-spacing: .14em; text-shadow: 0 0 4px #ff4fa3, 0 0 10px #ff4fa3; box-shadow: 0 0 6px #ff4fa3, inset 0 0 5px rgba(255, 79, 163, .55); animation: neon-on 1.1s steps(1, end) 1; }
+@keyframes neon-on { 0% { opacity: .15; } 12% { opacity: 1; } 22% { opacity: .2; } 34% { opacity: 1; } 44% { opacity: .5; } 56%, 100% { opacity: 1; } }
+html[data-motion="off"] .neon-sign { animation: none; }
+@media (prefers-reduced-motion: reduce) { .neon-sign { animation: none; } }
+.paid-stamp { display: inline-block; margin-left: 8px; padding: 0 6px; border: 2px solid #c8281e; border-radius: 4px; color: #c8281e; font-size: 11px; font-weight: 800; letter-spacing: .12em; transform: rotate(-6deg); opacity: .85; background-image: radial-gradient(rgba(200, 40, 30, .18) 1px, transparent 1.2px); background-size: 3px 3px; }
+
+/* Touch: ticker-tape receipts (work order 8, item 45) */
+[data-sonner-toast].ticker-tape { background: #f6f1e4 !important; color: #2b2a26 !important; border: 0 !important; border-radius: 0 !important; font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; box-shadow: 0 6px 14px rgba(0, 0, 0, .35); clip-path: polygon(0 0, 100% 0, 100% calc(100% - 6px), 95% 100%, 90% calc(100% - 6px), 85% 100%, 80% calc(100% - 6px), 75% 100%, 70% calc(100% - 6px), 65% 100%, 60% calc(100% - 6px), 55% 100%, 50% calc(100% - 6px), 45% 100%, 40% calc(100% - 6px), 35% 100%, 30% calc(100% - 6px), 25% 100%, 20% calc(100% - 6px), 15% 100%, 10% calc(100% - 6px), 5% 100%, 0 calc(100% - 6px)); animation: tape-print .6s steps(8, end) 1; }
+[data-sonner-toast].ticker-tape [data-description], [data-sonner-toast].ticker-tape [data-title] { color: #2b2a26 !important; }
+@keyframes tape-print { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0 0 0 0); } }
+html[data-motion="off"] [data-sonner-toast].ticker-tape { animation: none; }
+@media (prefers-reduced-motion: reduce) { [data-sonner-toast].ticker-tape { animation: none; } }
+
+/* Touches: refraction glass, dry spot, wiper sweep and smoke wipes (work order 8, items 135, 140 to 142) */
+html[data-refraction] .material { backdrop-filter: blur(24px) saturate(160%) url(#journal-refraction); }
+html[data-dry-spot] div:has(> .sky-drop) { -webkit-mask-image: radial-gradient(circle 90px at var(--dry-x, -999px) var(--dry-y, -999px), transparent 0, transparent 55%, #000 100%); mask-image: radial-gradient(circle 90px at var(--dry-x, -999px) var(--dry-y, -999px), transparent 0, transparent 55%, #000 100%); }
+.page-wiper > span { position: absolute; top: -10%; bottom: -10%; left: 0; width: 6px; border-radius: 3px; background: linear-gradient(#ffffff55, #ffffffbb, #ffffff55); box-shadow: 0 0 30px 6px #ffffff33; transform-origin: 50% 100%; animation: wiper-sweep .48s ease-in-out both; }
+@keyframes wiper-sweep { from { transform: translateX(-2vw) rotate(-40deg); opacity: 1; } to { transform: translateX(100vw) rotate(40deg); opacity: .2; } }
+.page-smoke > span { position: absolute; inset: 0; background: linear-gradient(90deg, transparent 0, #cfd8e422 40%, #cfd8e455 55%, transparent 80%); filter: blur(14px); transform: translateX(-100%); animation: smoke-drift .48s ease-in-out both; }
+@keyframes smoke-drift { from { transform: translateX(-100%); opacity: .9; } to { transform: translateX(100%); opacity: 0; } }
+html[data-motion="off"] .page-wiper, html[data-motion="off"] .page-smoke { display: none; }
+@media (prefers-reduced-motion: reduce) { .page-wiper, .page-smoke { display: none; } }
+
+.terminal-value-change { animation: terminal-value-change 1.5s ease-out; }
+@keyframes terminal-value-change {
+  from { background-color: #a15c05; }
+  to { background-color: transparent; }
+}
+@media (prefers-reduced-motion: reduce) { .terminal-value-change { animation: none; } }
+
+/* Print: pages made to be printed (Front Page editions, the window sticker, road trips, the Metro map) print on their own, without the sidebar, bars, backdrops or toasts. */
+@page { background: white; }
+@media print {
+  aside.cockpit-glass, header.journal-topbar, nav[aria-label="Quick navigation"], nav[aria-label="Quick dock"], [data-sonner-toaster], .panorama-strip, .page-wiper, .page-smoke { display: none !important; }
+  body > * [class*="-z-10"].fixed, [class*="pointer-events-none"].fixed { display: none !important; }
+  html, body { background: #fff !important; color: #000 !important; color-scheme: light !important; }
+  main { overflow: visible !important; }
+  .cockpit-glass { backdrop-filter: none !important; }
+  body:has(.front-page-print) main { padding: 0 !important; }
+  body:has(.front-page-print) aside[aria-label="Time rail"] { display: none !important; }
+  .front-page-print { display: block !important; max-width: none; background: #fff !important; border: 0; padding: 0; }
+  .front-page-print * { color: #000 !important; }
+}

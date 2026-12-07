@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Model 3 journal, offline</title>
+<style>
+  :root { color-scheme: dark; }
+  body { margin: 0; min-height: 100dvh; display: grid; place-items: center; background: #0c0d0f; color: #f2efe8; font: 17px/1.45 system-ui, sans-serif; text-align: center; padding: 24px; }
+  main { max-width: 22rem; }
+  .big { font: 600 88px/1 Georgia, serif; margin: 0; }
+  .sub { color: #b9b4a8; margin: 8px 0 0; }
+  .note { margin-top: 28px; padding: 14px 16px; border: 1px solid #3a3a3c; border-radius: 16px; color: #d8c29d; }
+  button { margin-top: 20px; min-height: 48px; padding: 0 22px; border: 0; border-radius: 14px; background: #d8c29d; color: #1a1408; font: 600 17px system-ui, sans-serif; }
+</style>
+</head>
+<body>
+<main>
+  <p class="big" id="pct" aria-live="polite">–</p>
+  <p class="sub" id="range">Looking for the last reading…</p>
+  <p class="sub" id="when"></p>
+  <p class="note">The demo is offline. Start its local Docker stack and reload.</p>
+  <button type="button" onclick="location.reload()">Try again</button>
+</main>
+<script>
+  // The last battery and range the app saw. Only these figures are kept; no money, maps or places.
+  fetch("/api/glance", { cache: "no-store" })
+    .then((r) => (r.ok ? r.json() : Promise.reject()))
+    .then((g) => {
+      document.getElementById("pct").textContent = g.batteryPercent == null ? "–" : `${Math.round(g.batteryPercent)}%`;
+      document.getElementById("range").textContent = g.rangeKm == null ? "range unknown" : `${Math.round(g.rangeKm)} km${g.state ? ` · ${g.state}` : ""}`;
+      if (g.updatedAt) {
+        const t = new Date(g.updatedAt).toLocaleString("en-CA", { weekday: "short", hour: "numeric", minute: "2-digit", timeZone: "UTC" });
+        document.getElementById("when").textContent = `As of ${t}`;
+      }
+    })
+    .catch(() => {
+      document.getElementById("range").textContent = "No reading has been saved on this phone yet.";
+    });
+</script>
+</body>
+</html>

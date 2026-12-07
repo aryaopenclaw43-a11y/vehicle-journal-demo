@@ -1,0 +1,39 @@
+.ambientSweep {
+  stroke-dasharray: 12 110;
+  stroke-dashoffset: 12;
+  animation: ambient-sweep 6s linear infinite;
+}
+
+@keyframes ambient-sweep {
+  to { stroke-dashoffset: -100; }
+}
+
+.roadDrift {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: road-drift 18s ease-in-out infinite alternate;
+}
+
+.rain {
+  animation: windshield-rain 2.6s linear infinite;
+}
+
+.chargeLine {
+  stroke-dasharray: 1;
+  animation: draw-charge 850ms ease-out both;
+}
+
+@keyframes road-drift {
+  to { transform: scale(1.12) translateY(2%); }
+}
+
+@keyframes windshield-rain {
+  from { transform: translate(5px, -18px); opacity: 0.24; }
+  45% { opacity: 0.6; }
+  to { transform: translate(-8px, 30px); opacity: 0.24; }
+}
+
+@keyframes draw-charge {
+  from { stroke-dashoffset: 1; }
+  to { stroke-dashoffset: 0; }
+}

@@ -1,0 +1,29 @@
+html[data-privacy-starting] body {
+  visibility: hidden;
+}
+
+.currency-mask-fallback {
+  display: none;
+}
+
+html[data-privacy-fallback] .currency-mask-fallback {
+  display: block;
+  visibility: visible;
+  position: fixed;
+  inset: 20% 1rem auto;
+  z-index: 100;
+  max-width: 28rem;
+  margin-inline: auto;
+  padding: 1.5rem;
+  border-radius: 1rem;
+  color: var(--text);
+  background: var(--surface);
+}
+
+::highlight(journal-currency) {
+  color: transparent;
+  text-shadow: none;
+  text-decoration: underline dotted currentColor;
+  text-decoration-color: var(--text-2, GrayText);
+  forced-color-adjust: none;
+}

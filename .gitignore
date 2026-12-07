@@ -1,0 +1,9 @@
+node_modules/
+.next/
+*.tsbuildinfo
+.env*
+*.log
+*.dump
+*.zip
+*.local
+public/maplibre/maplibre-gl-worker.mjs
